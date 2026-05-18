@@ -40,11 +40,12 @@ public class Main extends Application {
 
         Button createNew = new Button("Створити вишивку");
         Button editExisting = new Button("Редагувати схему 'Дарина'");
+        DrawBoard board = new DrawBoard(25, 25, 20);
         HBox hBox = new HBox(20, createNew, editExisting);
         hBox.setAlignment(Pos.BOTTOM_CENTER);
         ImageView nameView = createNameImageView();
 
-        root.getChildren().addAll(hBox, nameView);
+        root.getChildren().addAll(hBox, nameView, board);
         StackPane.setAlignment(nameView, Pos.CENTER_LEFT);
 
         return root;
