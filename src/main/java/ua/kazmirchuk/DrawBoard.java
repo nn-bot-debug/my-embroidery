@@ -34,14 +34,15 @@ public class DrawBoard extends Canvas {
         }
     }
 
-    public void drawCross(int x, int y, Color color) {
-        if (x < 0 || y < 0 || x >= cols || y >= rows) {
-            return;
-        }
-        gc.setStroke(color);
-        int px = x * cellSize;
-        int py = y * cellSize;
-        gc.strokeLine(px, py, px + cellSize, py + cellSize);
-        gc.strokeLine(px, py + cellSize, px + cellSize, py);
+    public int getCols() {
+        return cols;
+    }
+
+    public int getRows() {
+        return rows;
+    }
+
+    public int getCellSize() {
+        return cellSize;
     }
 }
