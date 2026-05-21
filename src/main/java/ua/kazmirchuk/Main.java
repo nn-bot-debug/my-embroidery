@@ -18,7 +18,7 @@ public class Main extends Application {
     public void start(Stage stage) {
         mainScene = new Scene(openMainMenu(), WINDOW_WIDTH, WINDOW_HEIGHT);
 
-        stage.setTitle("Моя вишивка");
+        stage.setTitle("Створення схем української вишивки – Автор: Казмірчук Дарина");
         stage.setScene(mainScene);
         stage.show();
     }

@@ -34,6 +34,11 @@ public class DrawBoard extends Canvas {
         }
     }
 
+    public void clear() {
+        gc.clearRect(0, 0, getWidth(), getHeight());
+        drawEmptyGrid();
+    }
+
     public int getCols() {
         return cols;
     }
