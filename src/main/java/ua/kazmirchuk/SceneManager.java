@@ -16,12 +16,21 @@ public class SceneManager {
     }
 
     public void switchToMainMenu() {
-        MainMenuPane menu = new MainMenuPane(this::switchToWorkspace);
+        MainMenuPane menu = new MainMenuPane(
+                this::switchToWorkspace,
+                () -> switchToWorkspaceWithPattern("/images/daryna_pattern.png")
+        );
         updateScene(menu);
     }
 
     public void switchToWorkspace() {
         WorkspacePane workspace = new WorkspacePane(this::switchToMainMenu);
+        updateScene(workspace);
+    }
+
+    public void switchToWorkspaceWithPattern(String resourcePath) {
+        WorkspacePane workspace = new WorkspacePane(this::switchToMainMenu);
+        workspace.loadFromResource(resourcePath);
         updateScene(workspace);
     }
 

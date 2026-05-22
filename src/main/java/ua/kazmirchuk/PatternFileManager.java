@@ -43,31 +43,44 @@ public class PatternFileManager {
 
         if (file != null) {
             Image image = new Image(file.toURI().toString());
-            PixelReader reader = image.getPixelReader();
+            return createPatternFromImage(image, board);
+        }
+        return null;
+    }
 
-            int cellSize = board.getCellSize();
-            int cols = (int) (image.getWidth() / cellSize);
-            int rows = (int) (image.getHeight() / cellSize);
+    public static EmbroideryPattern loadFromResource(String path, DrawBoard board) {
+        try {
+            Image image = ResourceLoader.loadImage(path);
+            return createPatternFromImage(image, board);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 
-            EmbroideryPattern pattern = new EmbroideryPattern(cols, rows);
+    private static EmbroideryPattern createPatternFromImage(Image image, DrawBoard board) {
+        PixelReader reader = image.getPixelReader();
+        int cellSize = board.getCellSize();
 
-            for (int c = 0; c < cols; c++) {
-                for (int r = 0; r < rows; r++) {
-                    int centerX = c * cellSize + (cellSize / 2);
-                    int centerY = r * cellSize + (cellSize / 2);
+        int cols = Math.min((int) (image.getWidth() / cellSize), board.getCols());
+        int rows = Math.min((int) (image.getHeight() / cellSize), board.getRows());
 
-                    if (centerX < image.getWidth() && centerY < image.getHeight()) {
-                        Color pixelColor = reader.getColor(centerX, centerY);
+        EmbroideryPattern pattern = new EmbroideryPattern(cols, rows);
 
-                        if (isStitchColor(pixelColor)) {
-                            pattern.setStitch(c, r, pixelColor);
-                        }
+        for (int c = 0; c < cols; c++) {
+            for (int r = 0; r < rows; r++) {
+                int centerX = c * cellSize + (cellSize / 2);
+                int centerY = r * cellSize + (cellSize / 2);
+
+                if (centerX < image.getWidth() && centerY < image.getHeight()) {
+                    Color pixelColor = reader.getColor(centerX, centerY);
+                    if (isStitchColor(pixelColor)) {
+                        pattern.setStitch(c, r, pixelColor);
                     }
                 }
             }
-            return pattern;
         }
-        return null;
+        return pattern;
     }
 
     private static boolean isStitchColor(Color color) {

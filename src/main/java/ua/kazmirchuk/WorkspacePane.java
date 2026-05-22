@@ -119,4 +119,13 @@ public class WorkspacePane extends VBox {
             }
         }
     }
+
+    public void loadFromResource(String path) {
+        EmbroideryPattern loadedPattern = PatternFileManager.loadFromResource(path, drawingBoard);
+
+        if (loadedPattern != null) {
+            this.pattern = loadedPattern;
+            redrawAll();
+        }
+    }
 }

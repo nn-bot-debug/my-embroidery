@@ -8,7 +8,6 @@ public class StitchRenderer {
     private final int cellSize;
     private final int cols;
     private final int rows;
-    private final int padding = 3;
 
     public StitchRenderer(GraphicsContext gc, DrawBoard drawBoard) {
         this.gc = gc;
@@ -20,12 +19,14 @@ public class StitchRenderer {
     public void drawCross(int x, int y, Color color) {
         if (x < 0 || y < 0 || x >= cols || y >= rows) {
             return;
+
         }
         gc.setStroke(color);
         gc.setLineWidth(5);
         gc.setLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
         int px = x * cellSize;
         int py = y * cellSize;
+        int padding = 3;
         gc.strokeLine(
                 px + padding,
                 py + padding,
