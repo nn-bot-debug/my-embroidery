@@ -6,7 +6,7 @@ plugins {
 
 javafx {
     version = "21"
-    modules("javafx.controls", "javafx.swing")
+    modules("javafx.controls", "javafx.swing", "javafx.media")
 }
 
 application {
