@@ -8,6 +8,7 @@ public class StitchRenderer {
     private final int cellSize;
     private final int cols;
     private final int rows;
+    private final int padding = 3;
 
     public StitchRenderer(GraphicsContext gc, DrawBoard drawBoard) {
         this.gc = gc;
@@ -21,10 +22,21 @@ public class StitchRenderer {
             return;
         }
         gc.setStroke(color);
-        gc.setLineWidth(3);
+        gc.setLineWidth(5);
+        gc.setLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
         int px = x * cellSize;
         int py = y * cellSize;
-        gc.strokeLine(px, py, px + cellSize, py + cellSize);
-        gc.strokeLine(px, py + cellSize, px + cellSize, py);
+        gc.strokeLine(
+                px + padding,
+                py + padding,
+                px + cellSize - padding,
+                py + cellSize - padding
+        );
+        gc.strokeLine(
+                px + padding,
+                py + cellSize - padding,
+                px + cellSize - padding,
+                py + padding
+        );
     }
 }

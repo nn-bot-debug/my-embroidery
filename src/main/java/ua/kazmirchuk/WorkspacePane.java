@@ -20,9 +20,9 @@ public class WorkspacePane extends VBox {
     private final ToggleButton eraserToggle;
 
     public WorkspacePane(Runnable onBackToMenu) {
+        setBackground(ResourceLoader.createBackground("/images/bg.png"));
         setAlignment(Pos.CENTER);
         setSpacing(20);
-        setBackground(ResourceLoader.createBackground("/images/bg.png"));
 
         colorPicker = new ColorPicker(Color.BLACK);
         Button backButton = new Button("Повернутися");
@@ -81,6 +81,7 @@ public class WorkspacePane extends VBox {
         Color color = Color.color(rawColor.getRed(), rawColor.getGreen(), rawColor.getBlue(), 1.0);
 
         drawAndStore(col, row, color);
+
         if (hSymmetry.isSelected()) {
             int mirroredCol = (drawingBoard.getCols() - 1) - col;
             drawAndStore(mirroredCol, row, color);
@@ -94,36 +95,28 @@ public class WorkspacePane extends VBox {
             int mirroredRow = (drawingBoard.getRows() - 1) - row;
             drawAndStore(mirroredCol, mirroredRow, color);
         }
+
+        redrawAll();
     }
 
     private void drawAndStore(int col, int row, Color color) {
         if (eraserToggle.isSelected()) {
             pattern.removeStitch(col, row);
-            int cellSize = drawingBoard.getCellSize();
-            drawingBoard.getGraphicsContext2D().clearRect(col * cellSize, row * cellSize, cellSize, cellSize);
-            restoreGridLines(col, row);
-        }else {
+        } else {
             pattern.setStitch(col, row, color);
-            renderer.drawCross(col, row, color);
         }
     }
 
-    private void restoreGridLines(int col, int row) {
-        javafx.scene.canvas.GraphicsContext gc = drawingBoard.getGraphicsContext2D();
-        int cellSize = drawingBoard.getCellSize();
+    private void redrawAll() {
+        drawingBoard.clear();
 
-        int x = col * cellSize;
-        int y = row * cellSize;
-
-        gc.setFill(Color.web("#ffffff", 0.5));
-        gc.fillRect(x, y, cellSize, cellSize);
-
-        gc.setStroke(Color.LIGHTGRAY);
-        gc.setLineWidth(1.0);
-
-        gc.strokeLine(x, y, x + cellSize, y); // верхня
-        gc.strokeLine(x, y + cellSize, x + cellSize, y + cellSize); // нижня
-        gc.strokeLine(x, y, x, y + cellSize); // ліва
-        gc.strokeLine(x + cellSize, y, x + cellSize, y + cellSize); // права
+        for (int c = 0; c < pattern.getCols(); c++) {
+            for (int r = 0; r < pattern.getRows(); r++) {
+                Color color = pattern.getStitch(c, r);
+                if (color != null) {
+                    renderer.drawCross(c, r, color);
+                }
+            }
+        }
     }
 }

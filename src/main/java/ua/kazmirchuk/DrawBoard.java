@@ -23,6 +23,7 @@ public class DrawBoard extends Canvas {
     private void drawEmptyGrid() {
         gc.setFill(Color.web("#ffffff", 0.5));
         gc.fillRect(0, 0, cols*cellSize, rows*cellSize);
+        gc.setLineWidth(1.0);
         gc.setStroke(Color.LIGHTGRAY);
         for(int row = 0; row <= rows; row++){
             int y  = row*cellSize;
