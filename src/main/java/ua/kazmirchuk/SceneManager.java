@@ -2,6 +2,11 @@ package ua.kazmirchuk;
 
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.Spinner;
+import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 
 public class SceneManager {
@@ -17,19 +22,47 @@ public class SceneManager {
 
     public void switchToMainMenu() {
         MainMenuPane menu = new MainMenuPane(
-                this::switchToWorkspace,
+                this::switchToWorkspaceWithDialog,
                 () -> switchToWorkspaceWithPattern("/images/daryna_pattern.png")
         );
         updateScene(menu);
     }
 
-    public void switchToWorkspace() {
-        WorkspacePane workspace = new WorkspacePane(this::switchToMainMenu);
+    public void switchToWorkspaceWithDialog() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Нова вишивка");
+        dialog.setHeaderText("Задайте розмір нового полотна:");
+
+        Spinner<Integer> widthSpinner = new Spinner<>(5, 100, 25);
+        Spinner<Integer> heightSpinner = new Spinner<>(5, 100, 25);
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.add(new Label("Ширина (в хрестиках):"), 0, 0);
+        grid.add(widthSpinner, 1, 0);
+        grid.add(new Label("Висота (в хрестиках):"), 0, 1);
+        grid.add(heightSpinner, 1, 1);
+
+        dialog.getDialogPane().setContent(grid);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        dialog.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                int cols = widthSpinner.getValue();
+                int rows = heightSpinner.getValue();
+                switchToWorkspace(cols, rows);
+            }
+        });
+    }
+
+    public void switchToWorkspace(int cols, int rows) {
+        WorkspacePane workspace = new WorkspacePane(this::switchToMainMenu, cols, rows);
         updateScene(workspace);
     }
 
     public void switchToWorkspaceWithPattern(String resourcePath) {
-        WorkspacePane workspace = new WorkspacePane(this::switchToMainMenu);
+        WorkspacePane workspace = new WorkspacePane(this::switchToMainMenu, 25, 25);
         workspace.loadFromResource(resourcePath);
         updateScene(workspace);
     }

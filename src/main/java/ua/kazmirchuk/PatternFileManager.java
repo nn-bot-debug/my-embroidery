@@ -22,6 +22,12 @@ public class PatternFileManager {
 
         if (file != null) {
             try {
+                double currentScaleX = board.getScaleX();
+                double currentScaleY = board.getScaleY();
+
+                board.setScaleX(1.0);
+                board.setScaleY(1.0);
+
                 SnapshotParameters params = new SnapshotParameters();
                 params.setFill(Color.TRANSPARENT);
                 WritableImage image = new WritableImage((int) board.getWidth(), (int) board.getHeight());
@@ -29,6 +35,9 @@ public class PatternFileManager {
 
                 ImageIO.write(SwingFXUtils.fromFXImage(image, null), "png", file);
                 System.out.println("Збережено у PNG!");
+
+                board.setScaleX(currentScaleX);
+                board.setScaleY(currentScaleY);
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -62,8 +71,8 @@ public class PatternFileManager {
         PixelReader reader = image.getPixelReader();
         int cellSize = board.getCellSize();
 
-        int cols = Math.min((int) (image.getWidth() / cellSize), board.getCols());
-        int rows = Math.min((int) (image.getHeight() / cellSize), board.getRows());
+        int cols = (int) (image.getWidth() / cellSize);
+        int rows = (int) (image.getHeight() / cellSize);
 
         EmbroideryPattern pattern = new EmbroideryPattern(cols, rows);
 

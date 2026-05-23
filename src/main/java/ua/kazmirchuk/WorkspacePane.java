@@ -1,11 +1,11 @@
 package ua.kazmirchuk;
 
 import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.input.ScrollEvent;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 
 public class WorkspacePane extends VBox {
@@ -17,7 +17,7 @@ public class WorkspacePane extends VBox {
     private EmbroideryPattern pattern;
     private final ToggleButton eraserToggle;
 
-    public WorkspacePane(Runnable onBackToMenu) {
+    public WorkspacePane(Runnable onBackToMenu, int initialCols, int initialRows) {
         setBackground(ResourceLoader.createBackground("/images/bg.png"));
         setAlignment(Pos.CENTER);
         setSpacing(20);
@@ -35,7 +35,15 @@ public class WorkspacePane extends VBox {
         HBox tools = new HBox(15, backButton, colorPicker, hSymmetry, vSymmetry, clean, save , load, eraserToggle, generateBtn);
         tools.setAlignment(Pos.CENTER);
 
-        drawingBoard = new DrawBoard(25, 25, 20);
+        drawingBoard = new DrawBoard(initialCols, initialRows, 20);
+        Group boardGroup = new Group(drawingBoard);
+        StackPane centerPane = new StackPane(boardGroup);
+        ScrollPane scrollPane = new ScrollPane(centerPane);
+        centerPane.minWidthProperty().bind(scrollPane.widthProperty().subtract(4));
+        centerPane.minHeightProperty().bind(scrollPane.heightProperty().subtract(4));
+        scrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        centerPane.setStyle("-fx-background-color: transparent;");
+        VBox.setVgrow(scrollPane, Priority.ALWAYS);
         renderer = new StitchRenderer(drawingBoard.getGraphicsContext2D(), drawingBoard);
         pattern = new EmbroideryPattern(drawingBoard.getCols(), drawingBoard.getRows());
 
@@ -52,18 +60,19 @@ public class WorkspacePane extends VBox {
             EmbroideryPattern loadedPattern = PatternFileManager.loadFromPng(drawingBoard);
 
             if (loadedPattern != null) {
-                this.pattern = loadedPattern;
-                drawingBoard.clear();
-
-                for (int c = 0; c < pattern.getCols(); c++) {
-                    for (int r = 0; r < pattern.getRows(); r++) {
-                        Color color = pattern.getStitch(c, r);
-                        if (color != null) {
-                            renderer.drawCross(c, r, color);
-                        }
-                    }
+                if (loadedPattern.getCols() > 100 || loadedPattern.getRows() > 100) {
+                    Alert alert = new Alert(Alert.AlertType.WARNING);
+                    alert.setTitle("Обмеження розміру");
+                    alert.setHeaderText("Ця схема занадто велика!");
+                    alert.setContentText("Максимальний підтримуваний розмір полотна — 100х100 хрестиків.\nБудь ласка, оберіть інший файл.");
+                    alert.showAndWait();
+                    return;
                 }
+                drawingBoard.resizeGrid(loadedPattern.getCols(), loadedPattern.getRows());
+                this.pattern = loadedPattern;
+                redrawAll();
             }
+
         });
 
         generateBtn.setOnAction(event -> {
@@ -119,7 +128,28 @@ public class WorkspacePane extends VBox {
             });
         });
 
-        getChildren().addAll(tools, drawingBoard);
+        boardGroup.setOnScroll((ScrollEvent event) -> {
+            if (event.isControlDown()) {
+                event.consume();
+
+                double zoomFactor = 1.1;
+                double deltaY = event.getDeltaY();
+
+                if (deltaY < 0) {
+                    zoomFactor = 1 / zoomFactor;
+                }
+
+                double newScaleX = drawingBoard.getScaleX() * zoomFactor;
+                double newScaleY = drawingBoard.getScaleY() * zoomFactor;
+
+                if (newScaleX >= 0.2 && newScaleX <= 5.0) {
+                    drawingBoard.setScaleX(newScaleX);
+                    drawingBoard.setScaleY(newScaleY);
+                }
+            }
+        });
+
+        getChildren().addAll(tools, scrollPane);
     }
     private void handleMouseDrawing(MouseEvent event) {
         int col = (int) (event.getX() / drawingBoard.getCellSize());

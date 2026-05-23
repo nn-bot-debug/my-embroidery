@@ -5,22 +5,18 @@ import javafx.scene.paint.Color;
 
 public class StitchRenderer {
     private final GraphicsContext gc;
-    private final int cellSize;
-    private final int cols;
-    private final int rows;
+    private final DrawBoard board;
 
     public StitchRenderer(GraphicsContext gc, DrawBoard drawBoard) {
         this.gc = gc;
-        this.cellSize = drawBoard.getCellSize();
-        this.cols = drawBoard.getCols();
-        this.rows = drawBoard.getRows();
+        this.board = drawBoard;
     }
 
     public void drawCross(int x, int y, Color color) {
-        if (x < 0 || y < 0 || x >= cols || y >= rows) {
+        if (x < 0 || y < 0 || x >= board.getCols() || y >= board.getRows()) {
             return;
-
         }
+        int cellSize = board.getCellSize();
         gc.setStroke(color);
         gc.setLineWidth(5);
         gc.setLineCap(javafx.scene.shape.StrokeLineCap.ROUND);

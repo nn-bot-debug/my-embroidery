@@ -5,8 +5,8 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
 public class DrawBoard extends Canvas {
-    private final int cols;
-    private final int rows;
+    private int cols;
+    private int rows;
     private final int cellSize;
     private final GraphicsContext gc;
 
@@ -18,6 +18,14 @@ public class DrawBoard extends Canvas {
         this.cellSize = cellSize;
         this.gc = getGraphicsContext2D();
         drawEmptyGrid();
+    }
+
+    public void resizeGrid(int newCols, int newRows) {
+        this.cols = newCols;
+        this.rows = newRows;
+        setWidth(newCols * cellSize);
+        setHeight(newRows * cellSize);
+        clear();
     }
 
     private void drawEmptyGrid() {
